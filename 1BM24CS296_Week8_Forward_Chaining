@@ -1,0 +1,49 @@
+# Knowledge Base (Facts)
+kb = [
+    "American(Robert)",
+    "Missile(T1)",
+    "Owns(A,T1)",
+    "Enemy(A,America)"
+]
+
+# Forward Chaining Rules
+rules = [
+    (["Missile(T1)"], "Weapon(T1)"),
+    (["Missile(T1)", "Owns(A,T1)"],
+     "Sells(Robert,T1,A)"),
+    (["Enemy(A,America)"], "Hostile(A)"),
+    (["American(Robert)", "Weapon(T1)",
+      "Sells(Robert,T1,A)", "Hostile(A)"],
+     "Criminal(Robert)")
+]
+
+# Forward Chaining Algorithm
+def forward_chaining(kb, rules, goal):
+    while True:
+        new_facts = []
+        for conditions, conclusion in rules:
+
+            # Check if all conditions are present
+            if all(condition in kb for condition in conditions):
+                if conclusion not in kb:
+                    new_facts.append(conclusion)
+
+        # Stop if no new facts are generated
+        if not new_facts:
+            break
+
+        for fact in new_facts:
+            kb.append(fact)
+            print("New Fact:", fact)
+
+        if goal in kb:
+            return True
+
+    return False
+
+# Goal to prove
+goal = "Criminal(Robert)"
+if forward_chaining(kb, rules, goal):
+    print("\nGoal Proved:", goal)
+else:
+    print("\nGoal Cannot Be Proved")
