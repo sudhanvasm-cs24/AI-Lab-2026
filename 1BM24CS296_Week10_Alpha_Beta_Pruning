@@ -1,0 +1,76 @@
+import math
+
+tree_leaves = [10, 9, 14, 18, 5, 4, 50, 3]
+
+
+def get_leaves(depth, index):
+    count = 2 ** (3 - depth)
+    start = index * count
+    return tree_leaves[start:start + count]
+
+
+def alpha_beta(depth, index, is_max, alpha, beta):
+
+    # Leaf node
+    if depth == 3:
+        return tree_leaves[index], [f"Leaf = {tree_leaves[index]}"]
+
+    best = -math.inf if is_max else math.inf
+    best_path = []
+
+    for i in range(2):
+
+        child = index * 2 + i
+
+        value, path = alpha_beta(
+            depth + 1, child, not is_max, alpha, beta
+        )
+
+        if is_max:
+            if value > best:
+                best = value
+                best_path = path
+
+            alpha = max(alpha, best)
+
+        else:
+            if value < best:
+                best = value
+                best_path = path
+
+            beta = min(beta, best)
+
+        # Pruning condition
+        if alpha >= beta:
+            for j in range(i + 1, 2):
+                pruned = get_leaves(
+                    depth + 1, index * 2 + j
+                )
+                print("Pruned nodes:", *pruned)
+            break
+
+    # Identify current node
+    role = "MAX" if is_max else "MIN"
+
+    if depth == 0:
+        name = "Root"
+    else:
+        name = "".join(
+            "Left" if bit == "0" else "Right"
+            for bit in format(index, f"0{depth}b")
+        )
+
+    current = f"{role} ({name}) = {best}"
+
+    return best, [current] + best_path
+
+
+value, path = alpha_beta(
+    0, 0, True, -math.inf, math.inf
+)
+
+print("\nRoot value:", value)
+print("Optimal path:")
+
+for node in path:
+    print(node)
