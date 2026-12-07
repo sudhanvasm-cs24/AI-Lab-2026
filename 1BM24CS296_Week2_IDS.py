@@ -49,35 +49,31 @@ def get_neighbors(grid):
   return neighbors
 
 def dls(grid, goal_state, depth, visited):
-    # Check if goal is reached
     if check_goal(grid, goal_state):
         return [grid]
 
-    # Stop if depth limit is reached
     if depth == 0:
         return None
 
     grid_state = tuple(tuple(row) for row in grid)
 
-    visited.add(grid_state)
+    if grid_state in visited and visited[grid_state] >= depth:
+        return None
+
+    visited[grid_state] = depth
 
     for neighbor in get_neighbors(grid):
-        neighbor_state = tuple(tuple(row) for row in neighbor)
+        result = dls(neighbor, goal_state, depth - 1, visited)
 
-        if neighbor_state not in visited:
-            result = dls(
-                neighbor, goal_state, depth - 1, visited
-            )
-
-            if result is not None:
-                return [grid] + result
+        if result is not None:
+            return [grid] + result
 
     return None
 
 
 def ids(grid, goal_state, max_depth=50):
     for depth in range(max_depth + 1):
-        visited = set()
+        visited = {}
 
         result = dls(grid, goal_state, depth, visited)
 
